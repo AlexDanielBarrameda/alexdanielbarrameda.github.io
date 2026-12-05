@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProfileFrame from "./ProfileFrame";
-import { socialLinks } from "./icons";
+import ResumeModal from "./ResumeModal";
+import { ResumeIcon, socialLinks } from "./icons";
 import { heroTitles, navItems } from "../data";
 
 const TRIM_CORNERS = ["tl", "tr", "bl", "br"] as const;
@@ -8,6 +9,8 @@ const TRIM_CORNERS = ["tl", "tr", "bl", "br"] as const;
 export default function Hero() {
   const [heroTitleIndex, setHeroTitleIndex] = useState(0);
   const title = heroTitles[heroTitleIndex];
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const resumeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -49,13 +52,27 @@ export default function Hero() {
         </nav>
       </div>
 
-      <ul className="socials" aria-label="Social links">
+      <ul className="socials" aria-label="Resume and social links">
+        <li>
+          <button
+            ref={resumeButtonRef}
+            type="button"
+            className="social-link"
+            aria-label="View my resume"
+            data-tooltip="View my resume"
+            aria-haspopup="dialog"
+            onClick={() => setResumeOpen(true)}
+          >
+            <ResumeIcon />
+          </button>
+        </li>
         {socialLinks.map(({ label, href, Icon, external }) => (
           <li key={label}>
             <a
               className="social-link"
               href={href}
               aria-label={label}
+              data-tooltip={label}
               {...(external && { target: "_blank", rel: "noopener noreferrer" })}
             >
               <Icon />
@@ -63,6 +80,14 @@ export default function Hero() {
           </li>
         ))}
       </ul>
+
+      <ResumeModal
+        open={resumeOpen}
+        onClose={() => {
+          setResumeOpen(false);
+          resumeButtonRef.current?.focus(); // return focus to where the user was
+        }}
+      />
     </header>
   );
 }

@@ -1,6 +1,19 @@
 import siklabImage from "./assets/projects/siklab-kumpas.webp";
 import fraudImage from "./assets/projects/fraud-risk-analyzer.webp";
 import bookGardenImage from "./assets/projects/book-garden.webp";
+import resumePdf from "./assets/resume/Resume - Alex Daniel Barrameda.pdf";
+
+// Bundled by Vite (fingerprinted URL, works under any base path). Downloads save under resumeFileName.
+export const resumeUrl = resumePdf;
+export const resumeFileName = "Alex-Daniel-Barrameda-Resume.pdf";
+
+// Page images of the PDF, shown on phones/tablets (they can't display an inline PDF well).
+// Regenerate after replacing the PDF: python scripts/render-resume-preview.py
+export const resumePreviewPages: string[] = Object.entries(
+  import.meta.glob<string>("./assets/resume/resume-preview-*.webp", { eager: true, import: "default" }),
+)
+  .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+  .map(([, url]) => url);
 
 export interface HeroTitle {
   /** Rendered in --text-light. */

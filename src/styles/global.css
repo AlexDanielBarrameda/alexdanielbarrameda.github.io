@@ -6,6 +6,7 @@
 }
 
 html {
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
@@ -525,12 +526,19 @@ main:focus {
   right: var(--gutter);
   bottom: 76px;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: 12px;
 }
+
 
 .social-link {
   display: grid;
   place-items: center;
+  padding: 0;
+  background: none;
+  cursor: pointer;
   width: var(--tap);
   height: var(--tap);
   border: 1px solid rgb(212 175 55 / 0.55);
@@ -551,6 +559,263 @@ main:focus {
     0 0 0 1px rgb(255 224 130 / 0.12),
     0 0 18px var(--ember-glow);
   transform: translateY(-3px);
+}
+
+/* Tooltip: the icon's label above it, on mouse hover or keyboard focus. Its text comes from
+   data-tooltip, which matches the aria-label, so screen readers already hear the same words. */
+.social-link[data-tooltip] {
+  position: relative;
+}
+
+.social-link[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  padding: 7px 12px;
+  border: 1px solid rgb(212 175 55 / 0.45);
+  background: rgb(13 13 17 / 0.95);
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.7);
+  color: var(--text-platinum);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+/* The last icon sits near the right edge on mid-size screens: anchor its tooltip to the right. */
+.socials li:last-child .social-link[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translate(0, 4px);
+}
+
+@media (hover: hover) {
+  .social-link[data-tooltip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 120ms; /* brushing past an icon doesn't flash its tooltip */
+  }
+
+  .socials li:last-child .social-link[data-tooltip]:hover::after {
+    transform: translate(0, 0);
+  }
+}
+
+.social-link[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.socials li:last-child .social-link[data-tooltip]:focus-visible::after {
+  transform: translate(0, 0);
+}
+
+/* ---------- Resume modal ---------- */
+html.is-modal-open {
+  overflow: hidden; /* background stays put while the resume is open */
+}
+
+.resume-modal {
+  width: min(960px, calc(100vw - 32px));
+  max-width: none;
+  height: min(92vh, 1200px);
+  max-height: none;
+  padding: 0;
+  border: 1px solid rgb(212 175 55 / 0.35);
+  background: var(--bg-card);
+  color: var(--text-platinum);
+  box-shadow:
+    0 30px 80px -20px rgb(0 0 0 / 0.8),
+    0 0 40px -18px var(--ember-glow);
+  overscroll-behavior: contain;
+}
+
+.resume-modal[open] {
+  animation: resume-in 220ms var(--ease-out);
+}
+
+/* Light tint + small blur: the page stays recognisable behind the window (heavier blur erases
+   the site's 1px gold lines entirely), but is soft enough that the window reads as a layer above it. */
+.resume-modal::backdrop {
+  background: rgb(6 6 8 / 0.10);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(3px);
+  animation: resume-fade 220ms var(--ease-out);
+}
+
+.resume-modal.is-closing {
+  animation: resume-out 200ms var(--ease-out) forwards;
+}
+
+.resume-modal.is-closing::backdrop {
+  animation: resume-fade 200ms var(--ease-out) reverse forwards;
+}
+
+@keyframes resume-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+@keyframes resume-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+@keyframes resume-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.resume-modal__panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.resume-modal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 14px 12px 24px;
+  border-bottom: 1px solid var(--gold-dark);
+}
+
+.resume-modal__title {
+  color: var(--gold-mid);
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  font-weight: 400;
+}
+
+.resume-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resume-modal__download {
+  gap: 14px;
+  margin-top: 0;
+  padding-block: 12px;
+}
+
+.resume-modal__close {
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  padding: 0;
+  border: 1px solid rgb(212 175 55 / 0.55);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold-mid);
+  cursor: pointer;
+  transition:
+    color var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out);
+}
+
+.resume-modal__close svg,
+.resume-modal__download svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.resume-modal__close:hover,
+.resume-modal__close:focus-visible {
+  color: var(--gold-light);
+  border-color: var(--gold-light);
+  box-shadow: 0 0 18px var(--ember-glow);
+}
+
+.resume-modal__viewer {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--bg-surface-2);
+}
+
+/* Image view (phones/tablets): the pages scroll inside the window; pinch-zoom works like any image. */
+.resume-modal__pages {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  justify-items: center;
+  gap: 14px;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg-surface-2);
+}
+
+.resume-modal__pages:focus-visible {
+  outline-offset: -4px;
+}
+
+.resume-modal__page {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.7);
+  cursor: zoom-in;
+}
+
+/* Zoomed: pages at double width, scrolled in both directions, so the text is readable on a phone. */
+.resume-modal__pages.is-zoomed {
+  justify-items: start;
+  overflow-x: auto;
+}
+
+.resume-modal__pages.is-zoomed .resume-modal__page {
+  width: 200%;
+  max-width: none;
+  cursor: zoom-out;
+}
+
+
+.resume-modal__fallback {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 22px;
+  height: 100%;
+  padding: 32px 24px;
+  color: var(--text-body);
+  text-align: center;
+}
+
+.resume-modal__fallback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.resume-modal__fallback-actions .button {
+  margin-top: 0;
 }
 
 /* ---------- About ---------- */
@@ -1012,6 +1277,14 @@ main:focus {
   align-items: center;
   gap: 18px;
   max-width: 100%;
+  /* The resume row is a <button>: strip its defaults so it matches the link rows. */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
 .contact-item__icon {
@@ -1277,6 +1550,17 @@ main:focus {
     justify-content: center;
   }
 
+  /* Full-screen viewer on phones. */
+  .resume-modal {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .resume-modal__bar {
+    padding-left: 18px;
+  }
+
   .hero__trim {
     --trim-inset: 12px;
     --trim-arm: 18px;
@@ -1346,6 +1630,13 @@ main:focus {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+
+  .resume-modal[open],
+  .resume-modal::backdrop,
+  .resume-modal.is-closing,
+  .resume-modal.is-closing::backdrop {
+    animation: none;
   }
 
   /* Leaves only the static outer ring of .profile__frame. */

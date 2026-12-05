@@ -33,7 +33,15 @@ export const MailIcon = () => (
   </svg>
 );
 
+export const ResumeIcon = () => (
+  <svg {...base}>
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h4" />
+  </svg>
+);
+
 export interface SocialLink {
+  /** Shown as the hover/focus tooltip and used as the accessible name, so both say the same thing. */
   label: string;
   href: string;
   Icon: () => JSX.Element;
@@ -41,8 +49,8 @@ export interface SocialLink {
 }
 
 export const socialLinks: SocialLink[] = [
-  { label: "LinkedIn", href: linkedinUrl, Icon: LinkedInIcon, external: true },
-  { label: "GitHub", href: githubUrl, Icon: GitHubIcon, external: true },
+  { label: "My LinkedIn Profile", href: linkedinUrl, Icon: LinkedInIcon, external: true },
+  { label: "My GitHub Profile", href: githubUrl, Icon: GitHubIcon, external: true },
   // Jumps to the on-page Contact section (smooth via html scroll-behavior) instead of opening a mail client.
-  { label: "Go to contact section", href: "#contact", Icon: MailIcon, external: false },
+  { label: "Send me a Message", href: "#contact", Icon: MailIcon, external: false },
 ];

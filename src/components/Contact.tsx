@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import SectionHeader from "./SectionHeader";
-import { GitHubIcon, LinkedInIcon, MailIcon } from "./icons";
+import ResumeModal from "./ResumeModal";
+import { GitHubIcon, LinkedInIcon, MailIcon, ResumeIcon } from "./icons";
 import { contactEmail, displayUrl, githubUrl, linkedinUrl } from "../data";
 
 const contactItems = [
@@ -18,6 +19,8 @@ function autoGrow(e: FormEvent<HTMLTextAreaElement>) {
 
 export default function Contact() {
   const [status, setStatus] = useState("");
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const resumeButtonRef = useRef<HTMLButtonElement>(null);
 
   // No backend yet: hand the message to the visitor's email app, prefilled.
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -63,7 +66,31 @@ export default function Contact() {
                 </a>
               </li>
             ))}
+            <li>
+              <button
+                ref={resumeButtonRef}
+                type="button"
+                className="contact-item"
+                aria-haspopup="dialog"
+                onClick={() => setResumeOpen(true)}
+              >
+                <span className="contact-item__icon" aria-hidden="true">
+                  <ResumeIcon />
+                </span>
+                <span className="contact-item__text">
+                  <span className="contact-item__label">Resume</span>
+                  <span className="contact-item__value">View or download my resume</span>
+                </span>
+              </button>
+            </li>
           </ul>
+          <ResumeModal
+            open={resumeOpen}
+            onClose={() => {
+              setResumeOpen(false);
+              resumeButtonRef.current?.focus();
+            }}
+          />
         </div>
 
         <form className="contact__form" onSubmit={handleSubmit}>
