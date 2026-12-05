@@ -746,40 +746,110 @@ html.is-modal-open {
   box-shadow: 0 0 18px var(--ember-glow);
 }
 
-.resume-modal__viewer {
-  display: block;
+/* PDF.js viewer: pages scroll inside the window, same on every device. */
+.resume-pdf {
+  position: relative;
+  display: flex;
   flex: 1;
-  width: 100%;
+  flex-direction: column;
   min-height: 0;
-  border: 0;
-  background: var(--bg-surface-2);
-}
-
-/* Image view (phones/tablets): the pages scroll inside the window; pinch-zoom works like any image. */
-.resume-modal__pages {
-  display: grid;
-  flex: 1;
-  align-content: start;
-  justify-items: center;
-  gap: 14px;
-  min-height: 0;
-  padding: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background: var(--bg-surface-2);
 }
 
-.resume-modal__pages:focus-visible {
+.resume-pdf:focus-visible {
   outline-offset: -4px;
 }
 
-.resume-modal__page {
+.resume-pdf__status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-body);
+  font-size: var(--fs-small);
+}
+
+.resume-pdf__pages {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 14px;
+}
+
+.resume-pdf__page {
+  position: relative;
+  background: #fff;
+  box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.7);
+}
+
+.resume-pdf__page canvas {
   display: block;
   width: 100%;
-  max-width: 900px;
-  height: auto;
-  box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.7);
+  height: 100%;
+}
+
+.resume-pdf__link {
+  position: absolute;
+  z-index: 2;
+}
+
+.resume-pdf__link:focus-visible {
+  outline: 2px solid var(--gold-mid);
+  outline-offset: 1px;
+}
+
+/* PDF.js text layer: invisible text laid exactly over the canvas, so it can be selected,
+   searched and read aloud. Rules adapted from pdfjs-dist/web/pdf_viewer.css. */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+
+.textLayer span,
+.textLayer br {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+
+.textLayer .markedContent {
+  display: contents;
+}
+
+.textLayer ::selection {
+  background: rgb(212 175 55 / 0.35);
+  color: transparent;
 }
 
 
@@ -1545,7 +1615,28 @@ html.is-modal-open {
   }
 
   .resume-modal__bar {
-    padding-left: 18px;
+    padding: 10px 12px 10px 18px;
+  }
+
+  .resume-modal__title {
+    font-size: 1.25rem;
+  }
+
+  /* Compact header controls so the page gets the space. */
+  .resume-modal__download {
+    gap: 8px;
+    padding: 9px 12px;
+    font-size: 0.5625rem;
+    letter-spacing: 0.16em;
+  }
+
+  .resume-modal__download svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .resume-modal__close {
+    --tap: 40px;
   }
 
   .hero__trim {
