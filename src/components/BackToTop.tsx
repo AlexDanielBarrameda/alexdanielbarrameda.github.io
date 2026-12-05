@@ -1,18 +1,30 @@
 import { useEffect, useState } from "react";
 
-/** Shows once less than a quarter of the hero is on screen. */
+/**
+ * Shows once less than a quarter of the hero is on screen, and hides again while the footer is
+ * visible: the footer has its own "Back to top" link, and the two would sit side by side.
+ */
 export default function BackToTop() {
-  const [visible, setVisible] = useState(false);
+  const [heroGone, setHeroGone] = useState(false);
+  const [footerShown, setFooterShown] = useState(false);
 
   useEffect(() => {
     const hero = document.getElementById("top");
+    const footer = document.querySelector("footer.footer");
     if (!hero) return;
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.intersectionRatio < 0.25), {
+    const heroObserver = new IntersectionObserver(([entry]) => setHeroGone(entry.intersectionRatio < 0.25), {
       threshold: [0, 0.25],
     });
-    observer.observe(hero);
-    return () => observer.disconnect();
+    heroObserver.observe(hero);
+    const footerObserver = new IntersectionObserver(([entry]) => setFooterShown(entry.isIntersecting));
+    if (footer) footerObserver.observe(footer);
+    return () => {
+      heroObserver.disconnect();
+      footerObserver.disconnect();
+    };
   }, []);
+
+  const visible = heroGone && !footerShown;
 
   return (
     <a className={`to-top${visible ? " is-visible" : ""}`} href="#top" aria-label="Back to top">

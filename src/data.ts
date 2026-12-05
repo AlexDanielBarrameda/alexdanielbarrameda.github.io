@@ -1,6 +1,6 @@
 import siklabImage from "./assets/projects/siklab-kumpas.webp";
 import fraudImage from "./assets/projects/fraud-risk-analyzer.webp";
-import bookGardenImage from "./assets/projects/book-garden.webp";
+import bookGardenImage from "./assets/projects/book-garden/book-garden.webp";
 import resumePdf from "./assets/resume/Resume - Alex Daniel Barrameda.pdf";
 
 // Bundled by Vite (fingerprinted URL, works under any base path). Downloads save under resumeFileName.
@@ -98,6 +98,28 @@ export interface Project {
   liveUrl?: string;
   image: string;
   imageAlt: string;
+  /** Screens shown in the gallery when the card's image is clicked. */
+  screens: ProjectScreen[];
+}
+
+export interface ProjectScreen {
+  caption: string;
+  dark: string;
+  /** Shown instead of `dark` when the visitor's device is in light mode. */
+  light?: string;
+}
+
+// Gallery images live in src/assets/gallery/<project>/NN-name-dark.webp (and -light.webp when the
+// app has a light theme). Add a screen by adding the file(s) and one [name, caption] line below.
+const galleryFiles = import.meta.glob<string>("./assets/gallery/*/*.webp", { eager: true, import: "default" });
+
+function screens(project: string, list: [name: string, caption: string][]): ProjectScreen[] {
+  return list.map(([name, caption]) => {
+    const base = `./assets/gallery/${project}/${name}`;
+    const dark = galleryFiles[`${base}-dark.webp`];
+    if (!dark) throw new Error(`Missing gallery image ${base}-dark.webp`);
+    return { caption, dark, light: galleryFiles[`${base}-light.webp`] };
+  });
 }
 
 // Add a project by appending to this list; the looping Projects track picks it up automatically.
@@ -111,6 +133,16 @@ export const projects: Project[] = [
     href: "https://github.com/AlexDanielBarrameda/Siklab-kumpas/tree/main",
     image: siklabImage,
     imageAlt: "Three Siklab-Kumpas app screens: profile picker, sign recognition camera, and the avatar translation hub",
+    screens: screens("siklab-kumpas", [
+      ["01-home", "Home: pick a profile"],
+      ["02-recognition", "Initiator Mode: recognising ASL words"],
+      ["03-letters", "Fingerspelling with FSL letters"],
+      ["04-signal", "Signal for attention"],
+      ["05-hub-camera", "Translation Hub: FSL words"],
+      ["06-hub-voice", "Voice to text and the signing avatar"],
+      ["07-hub-text", "Text to speech and the signing avatar"],
+      ["08-settings", "Settings"],
+    ]),
   },
   {
     category: "AI / Web App",
@@ -122,6 +154,14 @@ export const projects: Project[] = [
     liveUrl: "https://fraud-detector-hackathon.vercel.app/",
     image: fraudImage,
     imageAlt: "Fraud Analyzer dashboard in dark mode with the message input, sample scams, and recent scans",
+    screens: screens("fraud-risk-analyzer", [
+      ["01-home", "Paste a suspicious message, or try a sample"],
+      ["02-analyzing", "Running the rules engine, link checks and Gemini"],
+      ["03-result", "Risk score with the red flags found"],
+      ["04-result-details", "Rule hits, link intelligence and next steps"],
+      ["05-recent-scans", "History of recent scans"],
+      ["06-how-it-works", "How the four detection layers work"],
+    ]),
   },
   {
     category: "Full-Stack / Laravel",
@@ -132,6 +172,12 @@ export const projects: Project[] = [
     href: "https://github.com/AlexDanielBarrameda/OLMS-LARAVEL",
     image: bookGardenImage,
     imageAlt: "Book Garden admin dashboard with library stats and a books-by-category chart",
+    screens: screens("book-garden", [
+      ["01-admin-dashboard", "Admin dashboard with live stats and charts"],
+      ["02-borrow-payment", "Borrowing a book and paying the fee through GCash"],
+      ["03-my-books", "A student's borrowed books and the catalog"],
+      ["04-transaction-receipt", "Verifying a payment receipt"],
+    ]),
   },
 ];
 

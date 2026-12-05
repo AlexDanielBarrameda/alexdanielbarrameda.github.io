@@ -1,60 +1,19 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId } from "react";
 import ResumePdf from "./ResumePdf";
+import { useModalDialog } from "./useModalDialog";
 import { resumeFileName, resumeUrl } from "../data";
-
-/** Matches the exit animation in global.css. */
-const CLOSE_MS = 200;
 
 interface ResumeModalProps {
   open: boolean;
   onClose: () => void;
 }
 
-/**
- * Native <dialog> opened with showModal(): the browser puts it in the top layer, makes the
- * rest of the page inert (so focus can't leave it), and turns Escape into a `cancel` event.
- */
 export default function ResumeModal({ open, onClose }: ResumeModalProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  const [closing, setClosing] = useState(false);
-  const titleId = useId(); // unique per instance: the hero and Contact each render one
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!open || !dialog || dialog.open) return;
-    dialog.showModal();
-    document.documentElement.classList.add("is-modal-open"); // locks background scroll
-    closeRef.current?.focus();
-  }, [open]);
-
-  // Play the exit animation, then actually close; the dialog's `close` event does the cleanup.
-  const requestClose = () => {
-    if (closing) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setClosing(true);
-    window.setTimeout(() => dialogRef.current?.close(), reduce ? 0 : CLOSE_MS);
-  };
-
-  const handleClosed = () => {
-    setClosing(false);
-    document.documentElement.classList.remove("is-modal-open");
-    onClose();
-  };
+  const { dialogProps, closeRef, closing, requestClose } = useModalDialog(open, onClose);
+  const titleId = useId(); // unique per instance: several parts of the page render one
 
   return (
-    <dialog
-      ref={dialogRef}
-      className={`resume-modal${closing ? " is-closing" : ""}`}
-      aria-labelledby={titleId}
-      onCancel={(e) => {
-        e.preventDefault(); // Escape: animate out instead of vanishing
-        requestClose();
-      }}
-      onClose={handleClosed}
-      // A click on the dialog element itself (not its panel) is a click on the backdrop.
-      onClick={(e) => e.target === e.currentTarget && requestClose()}
-    >
+    <dialog {...dialogProps} className={`resume-modal${closing ? " is-closing" : ""}`} aria-labelledby={titleId}>
       <div className="resume-modal__panel">
         <header className="resume-modal__bar">
           <h2 id={titleId} className="resume-modal__title">

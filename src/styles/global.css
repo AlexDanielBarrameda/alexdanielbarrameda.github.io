@@ -138,7 +138,7 @@ main:focus {
 
 .accent-line--hero {
   width: 56px;
-  margin-top: 28px;
+  margin-top: clamp(12px, 3vh, 28px);
   background: linear-gradient(90deg, transparent, var(--gold-mid), transparent);
 }
 
@@ -198,7 +198,7 @@ main:focus {
 /* ---------- Hero profile frame ---------- */
 .profile {
   /* Fluid: 148px on a 320px phone, 208px from ~500px up. */
-  --profile-size: clamp(148px, 42vw, 208px);
+  --profile-size: clamp(120px, min(42vw, 22vh), 208px); /* shrinks on short screens too */
   --ripple-scale: 4.5;
   --ripple-size: calc(var(--profile-size) * var(--ripple-scale));
   --ripple-cycle: 7.2s;
@@ -360,7 +360,7 @@ main:focus {
   /* svh = the viewport with the browser bars showing, so nothing ever sits under them
      (dvh also avoids that, but resizes the hero as the bar slides away). */
   min-height: 100svh;
-  padding: 120px var(--gutter) 160px;
+  padding: clamp(48px, 9vh, 120px) var(--gutter) clamp(72px, 14vh, 160px);
   overflow: hidden; /* clips ripples and glow so they never cause horizontal scroll */
   isolation: isolate;
 }
@@ -403,7 +403,9 @@ main:focus {
 
 .hero__content {
   position: relative;
-  top: 80px; /* optical drop below true centre; no z-index, so the ripples stay behind the text */
+  /* Optical drop below true centre, only where there's height to spare (0 at 820px tall and under).
+     No z-index, so the ripples stay behind the text. */
+  top: clamp(0px, calc((100vh - 820px) / 2), 80px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -411,7 +413,7 @@ main:focus {
 }
 
 .hero__role {
-  margin-top: 76px;
+  margin-top: clamp(28px, 7vh, 76px);
   padding-left: var(--tracking-wide); /* balances the trailing letter-spacing so the label centres optically */
   color: var(--gold-mid);
   font-size: var(--fs-role);
@@ -423,7 +425,7 @@ main:focus {
 }
 
 .hero__title {
-  margin-top: 20px;
+  margin-top: clamp(8px, 2vh, 20px);
   color: var(--text-platinum);
   font-family: var(--font-serif);
   font-size: var(--fs-hero);
@@ -463,7 +465,7 @@ main:focus {
 }
 
 .hero__nav {
-  margin-top: 32px;
+  margin-top: clamp(14px, 3vh, 32px);
 }
 
 /* Even number of links, so the row is centred as a group (no middle link to pin).
@@ -524,7 +526,7 @@ main:focus {
 .socials {
   position: absolute;
   right: var(--gutter);
-  bottom: 76px;
+  bottom: clamp(24px, 7vh, 76px);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -853,6 +855,122 @@ html.is-modal-open {
 }
 
 
+/* ---------- Project gallery (reuses the resume-modal shell) ---------- */
+.gallery-modal {
+  width: min(1240px, calc(100vw - 32px));
+  height: min(92vh, 960px);
+}
+
+.gallery-modal__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  min-width: 0;
+}
+
+.gallery-modal__heading .resume-modal__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gallery-modal__count {
+  flex-shrink: 0;
+  color: var(--text-body);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-modal__stage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 0;
+  margin: 0;
+  padding: 18px 72px 10px;
+  background: var(--bg-surface-2);
+  touch-action: pan-y; /* horizontal swipes change the screen */
+}
+
+.gallery-modal__picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  animation: gallery-in 220ms var(--ease-out);
+}
+
+.gallery-modal__picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.8);
+  user-select: none;
+}
+
+@keyframes gallery-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.gallery-modal__caption {
+  color: var(--text-body);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+/* The carousel-arrow look, positioned inside the gallery instead of the project track. */
+.gallery-modal .carousel-arrow {
+  top: 50%;
+}
+
+.gallery-modal__prev {
+  left: 14px;
+}
+
+.gallery-modal__next {
+  right: 14px;
+}
+
+.gallery-modal__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px 12px;
+  background: var(--bg-surface-2);
+}
+
+/* 24px tap target around an 8px dot. */
+.gallery-modal__dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.gallery-modal__dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--gold-mid);
+  border-radius: 50%;
+  transition: background-color var(--dur-hover) var(--ease-out);
+}
+
+.gallery-modal__dot[aria-current="true"]::before,
+.gallery-modal__dot:hover::before {
+  background: var(--gold-mid);
+}
+
 .resume-modal__fallback {
   display: grid;
   place-content: center;
@@ -1180,11 +1298,61 @@ html.is-modal-open {
   border-color: rgb(212 175 55 / 0.7);
 }
 
+/* A <button>: opens the project's screens. */
 .project-card__media {
+  position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 16 / 10;
+  padding: 0;
   overflow: hidden;
+  border: 0;
   border-bottom: 1px solid var(--gold-dark);
   background: var(--bg-surface-2);
+  cursor: pointer;
+}
+
+.project-card__media:focus-visible {
+  outline: 1px solid var(--gold-light);
+  outline-offset: -4px;
+}
+
+/* Always-visible hint that the image opens something; brightens on hover/focus. */
+.project-card__view {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgb(212 175 55 / 0.45);
+  background: rgb(6 6 8 / 0.78);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  color: var(--text-platinum);
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  letter-spacing: var(--tracking-mid);
+  text-transform: uppercase;
+  transition:
+    border-color var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out),
+    box-shadow var(--dur-hover) var(--ease-out);
+}
+
+.project-card__view svg {
+  fill: none;
+  stroke: var(--gold-mid);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.project-card__media:hover .project-card__view,
+.project-card__media:focus-visible .project-card__view {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  box-shadow: 0 0 16px var(--ember-glow);
 }
 
 .project-card__media img {
@@ -1524,8 +1692,97 @@ html.is-modal-open {
 .footer {
   width: min(1280px, calc(100% - 2 * var(--gutter)));
   margin-inline: auto;
-  min-height: 117px; /* same height the footer had with content: 1px rule + 40px + 32px row + 44px */
+  padding-block: 48px 36px;
   border-top: 1px solid rgb(212 175 55 / 0.35);
+}
+
+.footer__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px 48px;
+}
+
+.footer__brand {
+  max-width: 420px;
+}
+
+.footer__name {
+  color: var(--gold-mid);
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.footer__tagline {
+  margin-top: 10px;
+  color: var(--text-body);
+  font-size: var(--fs-small);
+  font-weight: 300;
+  line-height: 1.65;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+
+/* Shared by the footer's links and its Resume <button>. */
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-platinum);
+  font: inherit;
+  font-size: var(--fs-label);
+  font-weight: 500;
+  letter-spacing: var(--tracking-mid);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color var(--dur-hover) var(--ease-out);
+}
+
+.footer__link span[aria-hidden] {
+  color: var(--gold-mid);
+  transition: transform var(--dur-hover) var(--ease-out), color var(--dur-hover) var(--ease-out);
+}
+
+.footer__link:hover,
+.footer__link:focus-visible {
+  color: var(--gold-light);
+}
+
+.footer__link:hover span[aria-hidden],
+.footer__link:focus-visible span[aria-hidden] {
+  color: var(--gold-light);
+  transform: translate(2px, -2px);
+}
+
+.footer__top:hover span[aria-hidden],
+.footer__top:focus-visible span[aria-hidden] {
+  transform: translateY(-3px);
+}
+
+.footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 1px solid rgb(212 175 55 / 0.15);
+}
+
+.footer__copy {
+  color: var(--text-body);
+  font-size: 0.8125rem;
 }
 
 /* ---------- Tablet ---------- */
@@ -1639,6 +1896,18 @@ html.is-modal-open {
     --tap: 40px;
   }
 
+  /* Footer: one centred column. */
+  .footer__main,
+  .footer__bottom {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer__links {
+    justify-content: center;
+  }
+
   .hero__trim {
     --trim-inset: 12px;
     --trim-arm: 18px;
@@ -1676,6 +1945,23 @@ html.is-modal-open {
     --tap: 40px;
 
     top: calc(var(--track-pad-top) + var(--card-w) * 10 / 32);
+  }
+
+  /* Gallery: the screen gets the full width; arrows sit over its edges (swiping also works). */
+  .gallery-modal__stage {
+    padding: 12px 8px 8px;
+  }
+
+  .gallery-modal__prev {
+    left: 6px;
+  }
+
+  .gallery-modal__next {
+    right: 6px;
+  }
+
+  .gallery-modal__heading .resume-modal__title {
+    font-size: 1.0625rem;
   }
 
   /* Invisible padding keeps the touch target at 48px while the circle stays small. */

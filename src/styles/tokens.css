@@ -27,7 +27,7 @@
   --fs-card-title: 1.375rem;
   --fs-project-title: 1.75rem;
   --fs-section: clamp(2.75rem, 5vw, 4rem);
-  --fs-hero: clamp(72px, 8vw, 118px);
+  --fs-hero: clamp(56px, min(8vw, 13vh), 118px); /* width- and height-aware: fits short laptop screens */
   --fs-role: clamp(0.6875rem, 0.62rem + 0.25vw, 0.8125rem);
 
   --tracking-wide: 0.3em;

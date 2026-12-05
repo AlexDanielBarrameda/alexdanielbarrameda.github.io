@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import SectionHeader from "./SectionHeader";
+import ProjectGallery from "./ProjectGallery";
 import { pad, projects, type Project } from "../data";
 
 /** Auto-scroll speed in px per ms (~28px/s): slow enough to read while it moves. */
@@ -17,15 +18,31 @@ interface CardProps {
   project: Project;
   index: number;
   clone: boolean;
+  onOpenScreens: (project: Project, opener: HTMLElement) => void;
 }
 
-function ProjectCard({ project, index, clone }: CardProps) {
+function ProjectCard({ project, index, clone, onOpenScreens }: CardProps) {
   const titleId = clone ? undefined : `project-${index + 1}-title`;
   return (
     <li className="project-card">
-      <div className="project-card__media">
-        <img src={project.image} alt={clone ? "" : project.imageAlt} loading="lazy" decoding="async" draggable={false} />
-      </div>
+      {/* The image opens the project's screens, so visitors can see the app without visiting GitHub. */}
+      <button
+        type="button"
+        className="project-card__media"
+        tabIndex={clone ? -1 : undefined}
+        aria-haspopup="dialog"
+        aria-label={`View screenshots of ${project.title}`}
+        onClick={(e) => onOpenScreens(project, e.currentTarget)}
+      >
+        <img src={project.image} alt="" loading="lazy" decoding="async" draggable={false} />
+        <span className="project-card__view" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 14 14" focusable="false">
+            <rect x="1.5" y="2.5" width="11" height="9" rx="1" />
+            <path d="M1.5 9.5l3-3 2.5 2.5 2-2 3.5 3.5" />
+          </svg>
+          View screens
+        </span>
+      </button>
       <div className="project-card__body">
         <p className="project-card__category">
           <span className="project-card__index" aria-hidden="true">
@@ -82,6 +99,12 @@ export default function Projects() {
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const nudgeRef = useRef<(dir: 1 | -1) => void>(() => {});
+  const [galleryProject, setGalleryProject] = useState<Project | null>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const openScreens = (project: Project, opener: HTMLElement) => {
+    openerRef.current = opener;
+    setGalleryProject(project);
+  };
 
   useEffect(() => {
     const carousel = carouselRef.current;
@@ -311,7 +334,13 @@ export default function Projects() {
                 aria-hidden={kind === "clone" ? true : undefined}
               >
                 {projects.map((project, i) => (
-                  <ProjectCard key={project.href} project={project} index={i} clone={kind === "clone"} />
+                  <ProjectCard
+                    key={project.href}
+                    project={project}
+                    index={i}
+                    clone={kind === "clone"}
+                    onOpenScreens={openScreens}
+                  />
                 ))}
               </ul>
             ))}
@@ -339,6 +368,14 @@ export default function Projects() {
           </svg>
         </button>
       </div>
+
+      <ProjectGallery
+        project={galleryProject}
+        onClose={() => {
+          setGalleryProject(null);
+          openerRef.current?.focus(); // back to the card the visitor came from
+        }}
+      />
     </section>
   );
 }
