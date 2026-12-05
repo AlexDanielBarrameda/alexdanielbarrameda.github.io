@@ -780,19 +780,6 @@ html.is-modal-open {
   max-width: 900px;
   height: auto;
   box-shadow: 0 6px 24px -8px rgb(0 0 0 / 0.7);
-  cursor: zoom-in;
-}
-
-/* Zoomed: pages at double width, scrolled in both directions, so the text is readable on a phone. */
-.resume-modal__pages.is-zoomed {
-  justify-items: start;
-  overflow-x: auto;
-}
-
-.resume-modal__pages.is-zoomed .resume-modal__page {
-  width: 200%;
-  max-width: none;
-  cursor: zoom-out;
 }
 
 

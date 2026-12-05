@@ -33,7 +33,6 @@ export default function ResumeModal({ open, onClose }: ResumeModalProps) {
   const [closing, setClosing] = useState(false);
   const titleId = useId(); // unique per instance: the hero and Contact each render one
   const [useImages, setUseImages] = useState(false);
-  const [zoomed, setZoomed] = useState(false); // image view: tap a page to see it at readable size
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -55,7 +54,6 @@ export default function ResumeModal({ open, onClose }: ResumeModalProps) {
 
   const handleClosed = () => {
     setClosing(false);
-    setZoomed(false);
     document.documentElement.classList.remove("is-modal-open");
     onClose();
   };
@@ -97,7 +95,7 @@ export default function ResumeModal({ open, onClose }: ResumeModalProps) {
             Phones and tablets get page images; desktops get the PDF viewer. */}
         {open && useImages && (
           <div
-            className={`resume-modal__pages${zoomed ? " is-zoomed" : ""}`}
+            className="resume-modal__pages"
             tabIndex={0}
             aria-label="Resume pages"
           >
@@ -108,7 +106,6 @@ export default function ResumeModal({ open, onClose }: ResumeModalProps) {
                 src={src}
                 alt={`Resume of Alex Daniel P. Barrameda, page ${i + 1} of ${resumePreviewPages.length}`}
                 decoding="async"
-                onClick={() => setZoomed((z) => !z)}
               />
             ))}
           </div>
